@@ -1,0 +1,6 @@
+name,lines,neighbours
+A,Red,B:Red;C:Blue
+B,Red;Blue,A:Red;C:Blue;D:Red
+C,Blue;Green,A:Blue;B:Blue;D:Green;E:Green
+D,Red;Green,B:Red;C:Green;E:Green
+E,Green,C:Green;D:Green

@@ -1,0 +1,2 @@
+ticket_id,user_name,origin,destination,price,path
+bc0f3585-107f-4a72-86da-8ca11292ad68,Neel,A,B,10,A;B
