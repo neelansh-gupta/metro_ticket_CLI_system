@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Stations - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>🚉 Station Management</h2>
+                <a href="{% url 'add_station' %}" class="btn btn-success">+ Add New Station</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">All Stations ({{ stations.count }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Station Name</th>
+                                    <th>Lines</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Connections</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for station in stations %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><strong>{{ station.name }}</strong></td>
+                                    <td>
+                                        {% for line in station.lines.all %}
+                                            <span class="badge me-1" style="background-color: {{ line.color }}; color: white;">
+                                                {{ line.name }}
+                                            </span>
+                                        {% empty %}
+                                            <span class="text-muted">No lines</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% if station.is_transfer_station %}
+                                            <span class="badge bg-warning text-dark">Transfer Station</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Regular</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if station.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>
+                                            Out: {{ station.outgoing_connections.count }} | 
+                                            In: {{ station.incoming_connections.count }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="editStation({{ station.id }})">Edit</button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="toggleStation({{ station.id }})">
+                                            {% if station.is_active %}Disable{% else %}Enable{% endif %}
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No stations found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Station Connections Map -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🗺️ Network Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for line in lines %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <div class="card-header" style="background-color: {{ line.color }}; color: white;">
+                                    {{ line.name }}
+                                </div>
+                                <div class="card-body">
+                                    <small>
+                                        {% for station in line.stations.all %}
+                                            {{ station.name }}{% if not forloop.last %} → {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editStation(stationId) {
+    // Implement edit functionality
+    window.location.href = `/admin/edit-station/${stationId}/`;
+}
+
+function toggleStation(stationId) {
+    if (confirm('Are you sure you want to toggle this station status?')) {
+        // Implement toggle functionality
+        fetch(`/admin/toggle-station/${stationId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        }).then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

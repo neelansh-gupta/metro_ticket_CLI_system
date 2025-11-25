@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Metro Line - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">🚇 Add New Metro Line</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Line Name</label>
+                        <input type="text" class="form-control" name="name" id="name" placeholder="e.g., Red Line, Blue Line" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="color" class="form-label">Line Color</label>
+                        <select class="form-control" name="color" id="color" required>
+                            <option value="">Select a color</option>
+                            <option value="red" style="color: red;">Red</option>
+                            <option value="blue" style="color: blue;">Blue</option>
+                            <option value="green" style="color: green;">Green</option>
+                            <option value="purple" style="color: purple;">Purple</option>
+                            <option value="orange" style="color: orange;">Orange</option>
+                            <option value="brown" style="color: brown;">Brown</option>
+                            <option value="pink" style="color: pink;">Pink</option>
+                            <option value="gray" style="color: gray;">Gray</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Create Metro Line</button>
+                </form>
+                <div class="mt-3">
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary w-100">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

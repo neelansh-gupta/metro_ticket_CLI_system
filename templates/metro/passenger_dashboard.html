@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Metro System{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">💰 Wallet Balance</h5>
+                <h2 class="text-primary">Rs. {{ balance }}</h2>
+                <a href="{% url 'add_balance' %}" class="btn btn-sm btn-outline-primary mt-2">Add Money</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">🎫 Active Tickets</h5>
+                <h2 class="text-success">{{ active_tickets }}</h2>
+                <a href="{% url 'view_tickets' %}" class="btn btn-sm btn-outline-success mt-2">View All</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">👤 Profile</h5>
+                <p class="mb-1">{{ user.email }}</p>
+                <a href="{% url 'edit_profile' %}" class="btn btn-sm btn-outline-secondary mt-2">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Tickets</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_tickets %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Purchased</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in recent_tickets %}
+                            <tr>
+                                <td><small>{{ ticket.ticket_id|truncatechars:12 }}</small></td>
+                                <td>{{ ticket.origin.name }}</td>
+                                <td>{{ ticket.destination.name }}</td>
+                                <td>Rs. {{ ticket.price }}</td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.status == 'active' %}success{% elif ticket.status == 'in_use' %}warning{% else %}secondary{% endif %}">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ ticket.purchased_at|date:"d M, H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No tickets purchased yet.</p>
+                {% endif %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'buy_ticket' %}" class="btn btn-primary">Buy New Ticket</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

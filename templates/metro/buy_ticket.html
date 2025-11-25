@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Buy Ticket - Metro System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🎫 Buy Ticket</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <div class="mb-3">
+                        <label for="{{ form.origin.id_for_label }}" class="form-label">Origin Station</label>
+                        {{ form.origin }}
+                        {{ form.origin.errors }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.destination.id_for_label }}" class="form-label">Destination Station</label>
+                        {{ form.destination }}
+                        {{ form.destination.errors }}
+                    </div>
+                    <div class="alert alert-info">
+                        <small>💡 Ticket price is calculated based on the number of stations in your journey.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Continue to Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

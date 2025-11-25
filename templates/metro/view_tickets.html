@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}My Tickets - Metro System{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🎫 My Tickets</h5>
+            </div>
+            <div class="card-body">
+                {% if tickets %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Purchased</th>
+                                <th>Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                            <tr>
+                                <td><small>{{ ticket.ticket_id }}</small></td>
+                                <td>{{ ticket.origin.name }}</td>
+                                <td>{{ ticket.destination.name }}</td>
+                                <td>Rs. {{ ticket.price }}</td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.status == 'active' %}success{% elif ticket.status == 'in_use' %}warning{% elif ticket.status == 'used' %}info{% else %}secondary{% endif %}">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ ticket.purchased_at|date:"d M Y, H:i" }}</td>
+                                <td>{{ ticket.expires_at|date:"d M Y, H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">You haven't purchased any tickets yet.</p>
+                {% endif %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'buy_ticket' %}" class="btn btn-primary">Buy New Ticket</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

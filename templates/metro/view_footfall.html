@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Station Footfall - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>📊 Daily Footfall Report</h2>
+        </div>
+    </div>
+
+    <!-- Date Selector -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="d-flex">
+                        <input type="date" name="date" class="form-control me-2" value="{{ selected_date }}">
+                        <button type="submit" class="btn btn-primary">View</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Footfall: <span class="badge bg-primary">{{ total_entry|add:total_exit }}</span></h5>
+                    <small>Entry: {{ total_entry }} | Exit: {{ total_exit }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footfall Data -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Station-wise Footfall - {{ selected_date }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Station</th>
+                                    <th>Lines</th>
+                                    <th>Entry Count</th>
+                                    <th>Exit Count</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in footfall_data %}
+                                <tr>
+                                    <td><strong>{{ record.station.name }}</strong></td>
+                                    <td>
+                                        {% for line in record.station.lines.all %}
+                                            <span class="badge" style="background-color: {{ line.color }}; color: white;">
+                                                {{ line.name }}
+                                            </span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ record.entry_count }}</td>
+                                    <td>{{ record.exit_count }}</td>
+                                    <td><strong>{{ record.entry_count|add:record.exit_count }}</strong></td>
+                                    <td>
+                                        {% if record.entry_count|add:record.exit_count > 100 %}
+                                            <span class="badge bg-danger">High</span>
+                                        {% elif record.entry_count|add:record.exit_count > 50 %}
+                                            <span class="badge bg-warning">Medium</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Low</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No footfall data for {{ selected_date }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

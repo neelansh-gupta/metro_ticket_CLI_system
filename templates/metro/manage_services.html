@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Services - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>⚙️ Service Management</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Metro Line Services</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Line</th>
+                                    <th>Stations</th>
+                                    <th>Service Status</th>
+                                    <th>Ticket Sales</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in lines %}
+                                <tr>
+                                    <td>
+                                        <span class="badge fs-6" style="background-color: {{ line.color }}; color: white;">
+                                            {{ line.name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ line.stations.count }}</strong> stations
+                                        <br>
+                                        <small class="text-muted">
+                                            {% for station in line.stations.all|slice:":3" %}
+                                                {{ station.name }}{% if not forloop.last %}, {% endif %}
+                                            {% endfor %}
+                                            {% if line.stations.count > 3 %}...{% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if line.is_active %}
+                                            <span class="badge bg-success fs-6">🟢 Running</span>
+                                        {% else %}
+                                            <span class="badge bg-danger fs-6">🔴 Stopped</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if line.can_purchase_tickets %}
+                                            <span class="badge bg-success">Enabled</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Disabled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="post" style="display: inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="line_id" value="{{ line.id }}">
+                                            
+                                            {% if line.is_active %}
+                                                <button type="submit" name="action" value="toggle_active" class="btn btn-sm btn-danger">
+                                                    Stop Service
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" name="action" value="toggle_active" class="btn btn-sm btn-success">
+                                                    Start Service
+                                                </button>
+                                            {% endif %}
+                                            
+                                            {% if line.can_purchase_tickets %}
+                                                <button type="submit" name="action" value="toggle_tickets" class="btn btn-sm btn-warning">
+                                                    Disable Tickets
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" name="action" value="toggle_tickets" class="btn btn-sm btn-info">
+                                                    Enable Tickets
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        No metro lines configured. 
+                                        <a href="{% url 'add_line' %}">Add a line</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Scanner Dashboard - Metro System{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">📱 Today's Scans</h5>
+                <h2 class="text-primary">{{ today_scans }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">⏰ Current Time</h5>
+                <h2 id="current-time"></h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'scan_ticket' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-qr-code-scan"></i> Scan Ticket
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'create_offline_ticket' %}" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-ticket-perforated"></i> Create Offline Ticket
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateTime() {
+    const now = new Date();
+    document.getElementById('current-time').textContent = now.toLocaleTimeString();
+}
+setInterval(updateTime, 1000);
+updateTime();
+</script>
+{% endblock %}

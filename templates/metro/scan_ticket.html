@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Scan Ticket - Metro System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📱 Scan Ticket</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <div class="mb-3">
+                        <label for="{{ form.ticket_id.id_for_label }}" class="form-label">Ticket ID</label>
+                        {{ form.ticket_id }}
+                        {{ form.ticket_id.errors }}
+                        <small class="form-text text-muted">Enter the ticket ID to scan</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.scan_type.id_for_label }}" class="form-label">Scan Type</label>
+                        {{ form.scan_type }}
+                        {{ form.scan_type.errors }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.station.id_for_label }}" class="form-label">Current Station</label>
+                        {{ form.station }}
+                        {{ form.station.errors }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Scan Ticket</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

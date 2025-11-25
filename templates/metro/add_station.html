@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Station - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">🚉 Add New Station</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Station Name</label>
+                        <input type="text" class="form-control" name="name" id="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Lines</label>
+                        <div class="form-text mb-2">Select which metro lines this station belongs to:</div>
+                        {% for line in lines %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="lines" value="{{ line.id }}" id="line{{ line.id }}">
+                            <label class="form-check-label" for="line{{ line.id }}">
+                                <span class="badge" style="background-color: {{ line.color }}">{{ line.name }}</span>
+                                {% if line.stations.count > 0 %}
+                                    <small class="text-muted">({{ line.stations.count }} stations)</small>
+                                {% endif %}
+                            </label>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No lines available. Please create a metro line first.</p>
+                        {% endfor %}
+                    </div>
+                    {% if lines %}
+                    <button type="submit" class="btn btn-success w-100">Add Station</button>
+                    {% else %}
+                    <a href="{% url 'add_line' %}" class="btn btn-primary w-100">Create Metro Line First</a>
+                    {% endif %}
+                </form>
+                <div class="mt-3">
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary w-100">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

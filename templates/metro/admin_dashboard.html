@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Metro System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-dark">
+                <h4 class="mb-0">🎛️ Admin Control Panel</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <h5 class="card-title">🚉 Total Stations</h5>
+                    <h2 class="text-primary">{{ total_stations }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <h5 class="card-title">🚇 Total Lines</h5>
+                    <h2 class="text-info">{{ total_lines }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <h5 class="card-title">✅ Active Lines</h5>
+                    <h2 class="text-success">{{ active_lines }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h5 class="card-title">👥 Today's Footfall</h5>
+                    <h2 class="text-warning">{{ today_footfall }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">⚡ Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'admin_stations' %}" class="btn btn-primary w-100">View Stations</a>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'add_station' %}" class="btn btn-success w-100">Add Station</a>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'add_line' %}" class="btn btn-info w-100">Add Line</a>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'manage_services' %}" class="btn btn-warning w-100">Services</a>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'view_footfall' %}" class="btn btn-secondary w-100">Footfall</a>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <a href="{% url 'admin_users' %}" class="btn btn-dark w-100">Users</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Recent Tickets</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Route</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in recent_tickets %}
+                            <tr>
+                                <td>{{ ticket.user.username }}</td>
+                                <td>{{ ticket.origin.name }} → {{ ticket.destination.name }}</td>
+                                <td><span class="badge bg-{{ ticket.status|default:'secondary' }}">{{ ticket.get_status_display }}</span></td>
+                                <td>{{ ticket.purchased_at|date:"H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted">No recent tickets</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🚇 Metro Lines Status</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Line</th>
+                                <th>Stations</th>
+                                <th>Status</th>
+                                <th>Tickets</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in lines %}
+                            <tr>
+                                <td><span class="badge" style="background-color: {{ line.color }}">{{ line.name }}</span></td>
+                                <td>{{ line.stations.count }}</td>
+                                <td>
+                                    {% if line.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if line.can_purchase_tickets %}
+                                        <span class="badge bg-success">✓</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">✗</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted">No lines configured</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

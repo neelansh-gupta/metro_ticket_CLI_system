@@ -5,15 +5,17 @@ from collections import deque
 import networkx as nx
 import matplotlib.pyplot as plt
 
+
 class Station:
     def __init__(self, name, lines, neighbours):
         self.name = name
-        self.lines = lines.split(';')
+        self.lines = lines.split(";")
         self.neighbours = {}
-        for pair in neighbours.split(';'):
-            if ':' in pair:
-                n, l = pair.split(':')
+        for pair in neighbours.split(";"):
+            if ":" in pair:
+                n, l = pair.split(":")
                 self.neighbours[n] = l
+
 
 class Ticket:
     def __init__(self, ticket_id, user_name, origin, destination, price, path):
@@ -24,9 +26,11 @@ class Ticket:
         self.price = price
         self.path = path
 
+
 class User:
     def __init__(self, user_name):
         self.user_name = user_name
+
 
 class MetroSystem:
     def __init__(self):
@@ -38,65 +42,74 @@ class MetroSystem:
         self.load_users()
 
     def load_stations(self):
-        if not os.path.exists('stations.csv'):
+        if not os.path.exists("stations.csv"):
             return
-        with open('stations.csv', 'r') as f:
+        with open("stations.csv", "r") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                name = row['name']
-                lines = row['lines']
-                neighbours = row['neighbours']
+                name = row["name"]
+                lines = row["lines"]
+                neighbours = row["neighbours"]
                 self.stations[name] = Station(name, lines, neighbours)
 
     def load_tickets(self):
-        if not os.path.exists('tickets.csv'):
+        if not os.path.exists("tickets.csv"):
             return
-        with open('tickets.csv', 'r') as f:
+        with open("tickets.csv", "r") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 ticket = Ticket(
-                    row['ticket_id'],
-                    row['user_name'],
-                    row['origin'],
-                    row['destination'],
-                    float(row['price']),
-                    row['path'].split(';') if row.get('path') else []
+                    row["ticket_id"],
+                    row["user_name"],
+                    row["origin"],
+                    row["destination"],
+                    float(row["price"]),
+                    row["path"].split(";") if row.get("path") else [],
                 )
                 self.tickets.append(ticket)
 
     def load_users(self):
-        if not os.path.exists('users.csv'):
+        if not os.path.exists("users.csv"):
             return
-        with open('users.csv', 'r') as f:
+        with open("users.csv", "r") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                user = User(row['user_name'])
+                user = User(row["user_name"])
                 self.users.append(user)
 
     def save_ticket(self, ticket):
-        fieldnames = ['ticket_id', 'user_name', 'origin', 'destination', 'price', 'path']
-        write_header = not os.path.exists('tickets.csv')
-        with open('tickets.csv', 'a', newline='') as f:
+        fieldnames = [
+            "ticket_id",
+            "user_name",
+            "origin",
+            "destination",
+            "price",
+            "path",
+        ]
+        write_header = not os.path.exists("tickets.csv")
+        with open("tickets.csv", "a", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             if write_header:
                 writer.writeheader()
-            writer.writerow({
-                'ticket_id': ticket.ticket_id,
-                'user_name': ticket.user_name,
-                'origin': ticket.origin,
-                'destination': ticket.destination,
-                'price': ticket.price,
-                'path': ';'.join(ticket.path)
-            })
+            writer.writerow(
+                {
+                    "ticket_id": ticket.ticket_id,
+                    "user_name": ticket.user_name,
+                    "origin": ticket.origin,
+                    "destination": ticket.destination,
+                    "price": ticket.price,
+                    "path": ";".join(ticket.path),
+                }
+            )
 
     def save_user(self, user):
-        fieldnames = ['user_name']
-        write_header = not os.path.exists('users.csv')
-        with open('users.csv', 'a', newline='') as f:
+        fieldnames = ["user_name"]
+        write_header = not os.path.exists("users.csv")
+        with open("users.csv", "a", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             if write_header:
                 writer.writeheader()
-            writer.writerow({'user_name': user.user_name})
+            writer.writerow({"user_name": user.user_name})
 
     def show_stations(self):
         print("Available stations:")
@@ -120,7 +133,8 @@ class MetroSystem:
         return []
 
     def print_path_with_line_changes(self, path):
-        if not path: return
+        if not path:
+            return
         print("Instructions:")
         prev_line = None
         for i in range(len(path) - 1):
@@ -133,7 +147,7 @@ class MetroSystem:
             prev_line = line
 
     def visualize_network(self):
-        line_colors = {'Red': 'red', 'Blue': 'blue', 'Green': 'green'}
+        line_colors = {"Red": "red", "Blue": "blue", "Green": "green"}
         G = nx.Graph()
         edge_colors = []
         edge_labels = {}
@@ -148,8 +162,18 @@ class MetroSystem:
                     edge_colors.append(color)
                     edge_labels[(station.name, neighbour)] = line
         pos = nx.spring_layout(G)
-        nx.draw(G, pos, with_labels=True, node_color='lightblue', node_size=2000, edge_color=edge_colors, width=2)
-        nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, font_color='black', font_size=9)
+        nx.draw(
+            G,
+            pos,
+            with_labels=True,
+            node_color="lightblue",
+            node_size=2000,
+            edge_color=edge_colors,
+            width=2,
+        )
+        nx.draw_networkx_edge_labels(
+            G, pos, edge_labels=edge_labels, font_color="black", font_size=9
+        )
         plt.title("Metro Map Visualization")
         plt.show()
 
@@ -174,28 +198,34 @@ class MetroSystem:
         print(f"Tickets for {user_name}:")
         for t in self.tickets:
             if t.user_name == user_name:
-                print(f"ID: {t.ticket_id}, {t.origin} -> {t.destination}, Price: Rs. {t.price}")
+                print(
+                    f"ID: {t.ticket_id}, {t.origin} -> {t.destination}, Price: Rs. {t.price}"
+                )
                 self.print_path_with_line_changes(t.path)
+
 
 def main():
     system = MetroSystem()
     while True:
-        print("\n1. Show stations\n2. Buy ticket\n3. Show my tickets\n4. Visualize metro map\n0. Exit")
+        print(
+            "\n1. Show stations\n2. Buy ticket\n3. Show my tickets\n4. Visualize metro map\n0. Exit"
+        )
         choice = input("Choose: ")
-        if choice == '1':
+        if choice == "1":
             system.show_stations()
-        elif choice == '2':
+        elif choice == "2":
             user = input("Name: ")
             origin = input("Origin station: ")
             destination = input("Destination station: ")
             system.buy_ticket(user, origin, destination)
-        elif choice == '3':
+        elif choice == "3":
             user = input("Your name: ")
             system.show_tickets(user)
-        elif choice == '4':
+        elif choice == "4":
             system.visualize_network()
-        elif choice == '0':
+        elif choice == "0":
             break
+
 
 if __name__ == "__main__":
     main()

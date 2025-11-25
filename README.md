@@ -1,135 +1,212 @@
-# 🚇 Metro Ticket CLI System
+# Metro Ticket System
 
-An intuitive command-line metro ticketing system that helps you navigate through the city's metro network with ease. The system features color-coded visualization, automatic route planning, and a simple interface for managing tickets.
+A comprehensive Django-based Metro Ticket Purchasing System with support for multiple user types, ticket management, and administrative controls.
 
-## ✨ Key Features
+## Features
 
-- 🎫 **Smart Ticketing**: Purchase tickets between any stations with automatic:
-  - Shortest route calculation
-  - Fare computation (Rs. 10 per station)
-  - Line change instructions
+### Phase 1: Basic Functionality ✅
+- **Authentication System**: Three user types - Passengers, Admin, and Ticket Scanner
+- **Database Design**: Comprehensive models for stations, lines, tickets, and users
+- **Passenger Interface**: Buy tickets, view history, manage balance
+- **Ticket Scanner Interface**: Scan tickets for entry/exit, create offline tickets
+- **Admin Interface**: Add stations/lines, manage services, monitor footfall
 
-- 🗺️ **Interactive Visualization**: 
-  - Color-coded metro map (Red, Blue, Green lines)
-  - Clear station connections
-  - Visual representation of interchanges
+### Phase 2: Enhanced Functionality ✅
+- **Email Notifications**: Send confirmation emails on ticket purchase
+- **OTP Verification**: Secure ticket purchases with OTP
+- **Multiple Metro Lines**: Support for multiple lines with transfer stations
+- **Shortest Path Algorithm**: Automatic route calculation
 
-- 📱 **User Management**:
-  - Automatic user registration
-  - Personal ticket history
-  - Journey tracking
+### Phase 3: Deployment Ready ✅
+- **Docker Support**: Containerized application with Docker Compose
+- **PostgreSQL Support**: Production-ready database configuration
+- **Nginx Configuration**: Web server setup for production
 
-- 💾 **Data Persistence**:
-  - Reliable CSV-based storage
-  - Easy backup and restore
-  - Data integrity maintenance
+## Quick Start
 
-## 🚀 Quick Start
+### Prerequisites
+- Python 3.8+
+- pip
 
-### 1. Prerequisites
-- Python 3.x
-- Package dependencies:
-  ```bash
-  pip install networkx matplotlib
-  ```
+### Installation
 
-### 2. Initial Setup
-1. Clone or download the repository
-2. Run the reset script for fresh data:
+1. Clone the repository:
+```bash
+cd metro_ticket_CLI_system
+```
+
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Run migrations:
+```bash
+python3 manage.py migrate
+```
+
+4. Populate initial data:
+```bash
+python3 manage.py populate_data
+```
+
+5. Create a superuser (optional, one is already created):
+```bash
+python3 manage.py createsuperuser
+```
+
+6. Run the server:
+```bash
+./run_server.sh
+# OR
+python3 manage.py runserver
+```
+
+### Default Credentials
+
+**Admin Account:**
+- Username: `admin`
+- Password: `admin123`
+
+## User Types
+
+### 1. Passengers
+- Buy tickets between stations
+- View ticket history
+- Add balance to wallet
+- Edit profile
+
+### 2. Ticket Scanner
+- Scan tickets for entry/exit
+- Create offline tickets for cash payments
+- View daily scan statistics
+
+### 3. Admin
+- Add new metro stations and lines
+- Manage metro services (start/stop lines)
+- Monitor daily footfall at stations
+- View system statistics
+
+## Docker Deployment
+
+### Local Development with Docker
+
+```bash
+# Optional: Set Google OAuth credentials
+export GOOGLE_OAUTH_CLIENT_ID=your-client-id
+export GOOGLE_OAUTH_SECRET=your-secret
+
+# Run Docker
+docker-compose up --build
+```
+
+Access at `http://localhost`
+
+### Production Deployment (DigitalOcean)
+
+#### Phase 3 Requirements Met:
+✅ **Containerized with Docker** - Separate containers for Django app, PostgreSQL, and Nginx  
+✅ **Nginx** - Reverse proxy and static file serving  
+✅ **Gunicorn** - Production WSGI server  
+✅ **PostgreSQL** - Production database  
+
+#### Deployment Steps:
+
+1. **Create DigitalOcean Droplet**
+   - Ubuntu 22.04 LTS
+   - At least 1GB RAM
+   - SSH access configured
+
+2. **Connect to Server**
    ```bash
-   python reset_csvs.py
+   ssh root@your-server-ip
    ```
 
-### 3. Launch the Application
-```bash
-python main.py
+3. **Deploy Application**
+   ```bash
+   # Clone your repository
+   git clone <your-repo-url>
+   cd metro_ticket_CLI_system
+   
+   # Run deployment script
+   chmod +x deploy.sh
+   ./deploy.sh
+   ```
+
+4. **Configure Domain**
+   - Point your domain to droplet IP
+   - Update ALLOWED_HOSTS in settings.py
+
+5. **Enable SSL with Let's Encrypt**
+   ```bash
+   sudo certbot --nginx -d yourdomain.com
+   ```
+
+The docker-compose.yml includes:
+- **db**: PostgreSQL database container
+- **web**: Django application with Gunicorn
+- **nginx**: Nginx reverse proxy server
+
+All containers are on the same network and volumes persist data.
+
+## Project Structure
+
+```
+metro_ticket_CLI_system/
+├── metro/                  # Main Django app
+│   ├── models.py          # Database models
+│   ├── views.py           # View functions
+│   ├── forms.py           # Django forms
+│   ├── urls.py            # URL routing
+│   └── admin.py           # Admin interface
+├── metro_system/          # Django project settings
+├── templates/             # HTML templates
+├── Dockerfile            # Docker configuration
+├── docker-compose.yml    # Docker Compose setup
+├── nginx.conf           # Nginx configuration
+└── requirements.txt     # Python dependencies
 ```
 
-## 📱 Usage Guide
+## API Endpoints
 
-### Main Menu
-```
-1. Show stations    - View all available metro stations
-2. Buy ticket      - Purchase a new journey ticket
-3. Show my tickets - View your ticket history
-4. Visualize map   - See the interactive metro map
-0. Exit           - Close the application
-```
+- `/` - Home page
+- `/signup/` - User registration
+- `/login/` - User login
+- `/dashboard/` - Passenger dashboard
+- `/buy-ticket/` - Purchase tickets
+- `/tickets/` - View tickets
+- `/scanner/` - Scanner dashboard
+- `/admin-dashboard/` - Admin dashboard
 
-### How to Buy a Ticket
-1. Select option `2`
-2. Enter your name (new users will be auto-registered)
-3. Type origin station name
-4. Type destination station name
-5. Receive your ticket with:
-   - Unique ticket ID
-   - Total fare
-   - Step-by-step journey instructions
+## Testing
 
-### Viewing Your Tickets
-1. Select option `3`
-2. Enter your name
-3. See all your tickets with:
-   - Ticket IDs
-   - Journey details
-   - Prices
-   - Complete route instructions
+Run the development server and visit:
+- `http://127.0.0.1:8000/` - Main application
+- `http://127.0.0.1:8000/admin/` - Django admin panel
 
-## 📊 Data Structure
+## Features Implemented
 
-### stations.csv
-```csv
-name,lines,neighbours
-A,Red,B:Red;C:Blue
-B,Red;Blue,A:Red;C:Blue;D:Red
-...
-```
+- ✅ User authentication with multiple roles
+- ✅ Dynamic ticket pricing based on distance
+- ✅ Shortest path algorithm for route finding
+- ✅ OTP verification for secure purchases
+- ✅ Email notifications
+- ✅ Station footfall tracking
+- ✅ Service management (enable/disable lines)
+- ✅ Offline ticket creation
+- ✅ Wallet system for passengers
+- ✅ Docker containerization
+- ✅ PostgreSQL support
+- ✅ Nginx configuration
 
-| Field | Description |
-|-------|-------------|
-| name | Station identifier |
-| lines | Connected metro lines (;-separated) |
-| neighbours | Connected stations with lines (format: Station:Line) |
+## Future Enhancements
 
-### users.csv
-Simple user registry with usernames
+- [ ] Google OAuth integration
+- [ ] Real-time ticket QR code generation
+- [ ] Mobile app support
+- [ ] Advanced analytics dashboard
+- [ ] Multi-language support
 
-### tickets.csv
-Comprehensive ticket database with journey details
+## License
 
-## 🛠️ Maintenance
-
-### Reset Data
-To start fresh or reset to default configuration:
-```bash
-python reset_csvs.py
-```
-
-### Sample Journey
-```
-Ticket purchased! ID: 5b0bcfa9-3e7f-4714-9ec7-b6cf7adf4e98
-Price: Rs. 20
-
-Instructions:
-- Go to B via Red line
-- Go to D via Red line
-```
-
-## 🌈 Visual Features
-
-The metro map visualization includes:
-- 🔴 Red Line
-- 🔵 Blue Line
-- 💚 Green Line
-- Clear station labels
-- Interchange indicators
-- Line connection details
-
-## 🤝 Support
-
-For issues, questions, or suggestions:
-1. Check the documentation above
-2. Run `reset_csvs.py` if encountering data issues
-3. Ensure all dependencies are installed correctly
-
----
+This project is created for educational purposes as part of DVM Backend Recruitment Task.
